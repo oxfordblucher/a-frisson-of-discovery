@@ -1,7 +1,7 @@
 import { useOutletContext, useSearchParams } from "react-router"
 import { useEffect, useState, useRef, useTransition } from "react"
 import { fetchPair, fetchArticleHTML } from "./vvw-script"
-import { GAMESTATES, encodeUrl, decodeUrl } from "../../../utils/utils.js"
+import { GAMESTATES, encodeUrl, decodeUrl } from "../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
 
 export default function WikiRacer() {
@@ -157,10 +157,13 @@ export default function WikiRacer() {
     <>
       {gameState.status !== GAMESTATES.idle ?
         <div ref={panelRef} className="reading-panel overflow-y">
-          <div className="reading-panel-inner">
-            <h1 className="my-0">{gameState.history.at(-1)}</h1>
-            <div dangerouslySetInnerHTML={{ __html: content }} onClick={(e) => handlePanelClick(e)} />
-          </div>
+          {isPending ?
+            <div className="loading-screen"><p>Loading article content...</p></div> :
+            <div className="reading-panel-inner">
+              <h1 className="my-0">{gameState.history.at(-1)}</h1>
+              <div dangerouslySetInnerHTML={{ __html: content }} onClick={(e) => handlePanelClick(e)} />
+            </div>
+          }
         </div> :
         <div className="vvw-start">
           <article>

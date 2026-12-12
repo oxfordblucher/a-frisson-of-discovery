@@ -1,12 +1,13 @@
-import { safeFetch } from "../../../utils/utils"
+import { safeFetch } from "../../utils/utils"
 
 const baseUrl = "https://api.themoviedb.org/3"
 const token = import.meta.env.VITE_TMDB_RAT
 const header = {
   'Authorization': `Bearer ${token}`
 }
+const imgUrl = "https://image.tmdb.org/t/p/w185"
 
-const fetchMvData = async (actor) => {
+export const fetchMvData = async (actor) => {
   const url = `${baseUrl}/person/${actor}/movie_credits?language=en-US`
   const params = {}
   let filmography = []
@@ -22,14 +23,14 @@ const fetchMvData = async (actor) => {
     filmography.push({
       title: data[i].title,
       id: data[i].id,
-      img: data[i].poster_path
+      img: imgUrl + data[i].poster_path
     })
   }
 
   return filmography
 }
 
-const fetchActorData = async (movie) => {
+export const fetchActorData = async (movie) => {
   const url = `${baseUrl}/movie/${movie}/credits?language=en-US`
   const params = {}
   const cast = []
@@ -46,7 +47,7 @@ const fetchActorData = async (movie) => {
       cast.push({
         name: data[i].name,
         id: data[i].id,
-        img: data[i].profile_path
+        img: imgUrl + data[i].profile_path
       })
     }
   }

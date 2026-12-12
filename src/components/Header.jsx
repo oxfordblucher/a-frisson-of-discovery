@@ -1,5 +1,5 @@
 import hero from '../assets/hero.png'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { useState, useEffect } from 'react'
 import { Sun02Icon, Moon02Icon, MenuSquareIcon } from '@hugeicons/core-free-icons'
@@ -7,6 +7,7 @@ import { Sun02Icon, Moon02Icon, MenuSquareIcon } from '@hugeicons/core-free-icon
 const MOBILE_QUERY = '(max-width: 719px)'
 
 export default function Header({hasHistory}) {
+  const { pathname } = useLocation()
   const [isDark, setIsDark] = useState(
     () => document.documentElement.classList.contains('dark-theme')
   )
@@ -38,6 +39,10 @@ export default function Header({hasHistory}) {
     applyDarkMode(!isDark)
     setIsDark(!isDark)
   }
+
+  useEffect(() => {
+    setIsHidden(true)
+  }, [pathname])
 
   return (
     <header className='header'>

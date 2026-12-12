@@ -1,5 +1,5 @@
 import targetArticles from "./filteredList.json"
-import { safeFetch, NAMESPACES } from "../../../utils/utils.js"
+import { safeFetch, NAMESPACES } from "../../utils/utils.js"
 
 const header = {
   "API-User-Agent": "APIDataRetriever/1.0 (cxf26@proton.me)"

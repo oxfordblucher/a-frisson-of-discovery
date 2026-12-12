@@ -15,7 +15,6 @@ const ACTION_PARAMS = {
 }
 const ilPath = new URL("./initialList.json", import.meta.url)
 const flPath = new URL("./filteredList.json", import.meta.url)
-const endPath = new URL("./targetArticles.json", import.meta.url)
 
 const keep = (title) => {
   if (BLOCKED.has(title.toLowerCase())) return false
@@ -86,36 +85,6 @@ const filterList = async (titles) => {
   return finalList
 }
 
-const fetchThumbnails = async (titles) => {
-  const finalList = new Map()
-  const url = "https://en.wikipedia.org/w/api.php"
-  const params = {
-    ...ACTION_PARAMS,
-    redirects: '1',
-    prop: "pageimages",
-    piprop: "thumbnail",
-    pilimit: "max",
-    pithumbsize: "250",
-    ppprop: "wikibase_item"
-  }
-
-  for (const batch of chunk(titles, 50)) {
-    const searchParams = new URLSearchParams({ ...params, titles: batch.join("|") })
-    const res = await safeFetch(url, searchParams, { headers: header })
-    const data = await res.json()
-
-    for (const page of data.query?.pages || []) {
-      finalList.set(page.title, {
-        thumbnail: page.thumbnail?.source || '',
-        type: page.pageprops?.wikibase_item
-      })
-      await sleep(500)
-    }
-  }
-
-  return Array.from(finalList)
-}
-
 const cached = async (filepath, compute) => {
   try {
     return JSON.parse(await readFile(filepath, 'utf8'))
@@ -128,5 +97,4 @@ const cached = async (filepath, compute) => {
 }
 
 const top1000 = await cached(fileURLToPath(ilPath), () => fetchPopularList())
-const filtered = await cached(fileURLToPath(flPath), () => filterList(top1000))
-await cached(endPath, () => fetchThumbnails())
+await cached(fileURLToPath(flPath), () => filterList(top1000))
