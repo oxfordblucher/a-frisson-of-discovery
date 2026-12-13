@@ -11,7 +11,21 @@ const cookieCheck = (key) => {
 }
 
 export function ConsentProvider({ children }) {
-  const [state, setState] = useState(() => {
+  const [consent, setConsent] = useState(() => {
     return cookieCheck('afod-consent') === "yes"
   })
+
+  const grantConsent = () => {
+    localStorage.setItem('afod-consent', "yes")
+  }
+
+  const revokeConsent = () => {
+    localStorage.setItem('afod-consent', "no")
+  }
+
+  return (
+    <ConsentStatus.Provider value={{ ...consent, grantConsent, revokeConsent }}>
+      {children}
+    </ConsentStatus.Provider>
+  )
 }

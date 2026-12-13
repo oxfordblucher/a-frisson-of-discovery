@@ -12,7 +12,7 @@ export default function About() {
     <>
       <Sidebar shown={false} />
       <div className="container">
-        <h1>The Creation of Brain Ticklers</h1>
+        <h1>The Creation of AFoD</h1>
         <p>was aided by the preexistence of the following:</p>
         <dl>
           {parsedLinks.map((entry) => (
