@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, useState, useContext } from "react";
 
 const ConsentStatus = createContext(false)
 
@@ -21,6 +21,12 @@ export function ConsentProvider({ children }) {
 
   const revokeConsent = () => {
     localStorage.setItem('afod-consent', "no")
+    
+    for (const [key, value] of Object.entries(localStorage)) {
+      if (key.startsWith("afodh-")) {
+        localStorage.removeItem(key)
+      }
+    }
   }
 
   return (
@@ -28,4 +34,8 @@ export function ConsentProvider({ children }) {
       {children}
     </ConsentStatus.Provider>
   )
+}
+
+export function useConsent() {
+  return useContext(ConsentStatus)
 }

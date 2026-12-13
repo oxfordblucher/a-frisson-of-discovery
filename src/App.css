@@ -20,6 +20,12 @@
     display: flex;
     align-items: center;
     column-gap: var(--gap);
+
+    @media screen and (width < 460px) {
+      span {
+        text-indent: -999px;
+      }
+    }
   }
 
   nav {

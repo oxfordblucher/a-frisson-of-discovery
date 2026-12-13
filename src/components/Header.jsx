@@ -7,16 +7,16 @@ import { Sun02Icon, Moon02Icon, MenuSquareIcon } from '@hugeicons/core-free-icon
 const MOBILE_QUERY = '(max-width: 719px)'
 
 export default function Header({hasHistory}) {
+  const mql = window.matchMedia(MOBILE_QUERY)
   const { pathname } = useLocation()
   const [isDark, setIsDark] = useState(
     () => document.documentElement.classList.contains('dark-theme')
   )
   const [isHidden, setIsHidden] = useState(
-    () => window.matchMedia(MOBILE_QUERY).matches
+    () => mql.matches
   )
 
   useEffect(() => {
-    const mql = window.matchMedia(MOBILE_QUERY)
     const breakpointChange = (e) => { 
       setIsHidden(e.matches)
     }
@@ -41,17 +41,18 @@ export default function Header({hasHistory}) {
   }
 
   useEffect(() => {
-    setIsHidden(true)
+    if (mql.matches) setIsHidden(true)
   }, [pathname])
 
   return (
     <header className='header'>
-      <Link className='site-title' to={hasHistory ? "/dashboard" : "/"}><img height="24px" src={hero} /><span>Brain Ticklers</span></Link>
+      <Link className='site-title' to={hasHistory ? "/dashboard" : "/"}><img height="24px" src={hero} /><span>A Frisson of Discovery</span></Link>
       <nav>
         <button className="transparent" onClick={toggleTheme}><HugeiconsIcon icon={isDark ? Sun02Icon : Moon02Icon} /></button>
         <button id='nav-toggle' className="transparent" onClick={toggleNav}><HugeiconsIcon icon={MenuSquareIcon} /></button>
         <ul className={isHidden ? "" : "shown"}>
           <li><Link to="/games">Games</Link></li>
+          <li><Link to="/profile">Profile</Link></li>
           <li><Link to="/about">About</Link></li>
         </ul>
       </nav>

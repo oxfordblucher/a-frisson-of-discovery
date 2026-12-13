@@ -19,11 +19,11 @@ function App() {
       <Header hasHistory={hasHistory} />
       <Routes>
         <Route element={<PageLayout />}>
-          <Route path='/' element={hasHistory ? <Navigate to="/dashboard" replace /> : <Home />} />
+          <Route path='/' element={<Home />} />
           <Route path='/about' element={<About />} />
         </Route>
         <Route element={<AppLayout />}>
-          <Route path='/dashboard' element={<Dashboard />} />
+          <Route path='/profile' element={<Dashboard />} />
           <Route path='/games' element={<Game />} >
             <Route index element={<Picker />} />
             {Object.entries(gamesList).map(([slug, { component: Component }]) => (
