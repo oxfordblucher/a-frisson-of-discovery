@@ -65,3 +65,4 @@ export const encodeUrl = (data) => {
   const encoded = utf8encoder.encode(JSON.stringify(data))
   return encoded.toBase64({ alphabet: "base64url" })
 }
+
