@@ -16,7 +16,7 @@ export function ConsentProvider({ children }) {
   })
 
   const grantConsent = () => {
-    setConsent(true)
+    setConsent("yes")
     localStorage.setItem('afod-consent', "yes")
   }
 

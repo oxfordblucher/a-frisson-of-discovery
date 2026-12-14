@@ -4,6 +4,9 @@ import { fetchPair, fetchArticleHTML } from "./vvw-script"
 import { GAMESTATES, encodeUrl, decodeUrl } from "../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
 import { useConsent } from "../../providers/ConsentProvider.jsx"
+import Modal from "../../components/Modal.jsx"
+
+const VVW_KEY = "afod:game:vvw"
 
 export default function WikiRacer() {
   // Base game state and HUD for when game hasn't begun yet.
@@ -33,6 +36,7 @@ export default function WikiRacer() {
   const [content, setContent] = useState(null)
   const [gameState, setGameState] = useState(baseState)
   const [notice, setNotice] = useState(null)
+  const [challenge, setChallenge] = useState(null)
 
   // Helper func: fetches article content and updates interface accordingly
   const getNext = (title, target = pair.end.title) => {
@@ -43,16 +47,18 @@ export default function WikiRacer() {
         const win = next.title === target
         startTransition(() => {
           setContent(next.html)
-          setGameState(prev => ({ ...prev, history: [...prev.history, next.title], status: win ? GAMESTATES.complete : GAMESTATES.running }))
+          const history = [...gameState.history, target]
+          setGameState(prev => ({ ...prev, history: history, status: win ? GAMESTATES.complete : GAMESTATES.running }))
           if (win && consent === "yes") {
-            const vvwHistory = new Map(JSON.parse(localStorage.getItem("afod:vvw")))
+            const vvwHistory = localStorage.getItem(VVW_KEY) ? JSON.parse(localStorage.getItem(VVW_KEY)) : { name: "Veni Vidi Wiki" }
             const pairKey = `${gameState.history[0]}|${target}`
-            const pairArr = vvwHistory[pairKey] ?? []
-            pairArr.push({path: gameState.history, date: Date.now()})
-          } 
+            const pairArr = vvwHistory.games?.[pairKey] || []
+            pairArr.push({ path: history, date: Date.now() })
+            vvwHistory["games"][pairKey] = { pairArr }
+            localStorage.setItem(VVW_KEY, JSON.stringify(vvwHistory))
+          }
         })
       } catch (err) {
-        console.log(err)
         setError(err)
       }
     })
@@ -63,6 +69,7 @@ export default function WikiRacer() {
     setHud(baseHud)
     setContent(null)
     setError(null)
+    setNotice(null)
     if (full) setGameState(baseState)
   }
 
@@ -107,12 +114,12 @@ export default function WikiRacer() {
     setHud(baseHud)
 
     // Attempts to fetch article titles from query string
-    const pairQuery = searchParams.get("pair")
+    const pairQuery = searchParams.get("challenge") ?? searchParams.get("pair")
     if (pairQuery) {
       try {
         const decoded = decodeUrl(pairQuery)
-        if (!Array.isArray(decoded) || decoded.length < 2) throw new Error()
-        titles = decoded.slice(0, 2)
+        const parsed = decoded.split("|")
+        titles = [parsed[0], parsed.at(-1)]
       } catch (err) {
         setNotice("That URL unfortunately didn't work so we fetched another pair.")
       }
@@ -171,6 +178,9 @@ export default function WikiRacer() {
           }
         </div> :
         <div className="vvw-start">
+          {notice && <div>
+            <p className="my-0">{notice}</p>
+          </div>}
           <article>
             <p>Start</p>
             <h3><span>{pair?.start.title}</span></h3>
@@ -192,15 +202,13 @@ export default function WikiRacer() {
         </div>
       }
       {gameState.status === GAMESTATES.complete &&
-        <div className="modal">
-          <div className="modal-body">
-            <p>{gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."}</p>
-            <div className="btn-row">
-              <button className="tile" onClick={() => startGame()} disabled={isPending}>Retry Current Pair</button>
-              <button className="tile" onClick={() => startGame(true)} disabled={isPending}>Play Another</button>
-            </div>
-          </div>
-        </div>
+        <Modal 
+          message={gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."} 
+          actions={[
+            {text: "Try Again", func: () => startGame()},
+            {text: "Play Another", func: () => startGame(true)}
+          ]}
+        />
       }
     </>
   )
