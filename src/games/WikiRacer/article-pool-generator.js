@@ -3,6 +3,9 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { safeFetch, NAMESPACES } from '../../../utils/utils.js'
 import { fileURLToPath } from 'node:url'
 
+const header = {
+  "User-Agent": "APIDataRetriever/1.0 (cxf26@proton.me)"
+}
 const BLOCKED = new Set(['main_page', 'sex', '.xxx', 'rule_34', 'sexual_intercourse', 'human_penis', '.xyz'])
 const TITLE_STARTS = new Set(['list', 'lists'])
 const ACTION_PARAMS = {
@@ -12,7 +15,6 @@ const ACTION_PARAMS = {
 }
 const ilPath = new URL("./initialList.json", import.meta.url)
 const flPath = new URL("./filteredList.json", import.meta.url)
-const endPath = new URL("./targetArticles.json", import.meta.url)
 
 const keep = (title) => {
   if (BLOCKED.has(title.toLowerCase())) return false
@@ -38,7 +40,7 @@ const fetchPopularList = async () => {
 
   while (true) {
     const url = `https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia.org/desktop/${year}/${String(month).padStart(2, 0)}/all-days`
-    const res = await safeFetch(url, null, { in_app: false })
+    const res = await safeFetch(url, null, { header: header })
     if (res.ok) {
       const rawList = res.data?.items[0].articles || []
       return rawList.filter((x) => keep(x.article)).map((x) => x.article)
@@ -73,7 +75,7 @@ const filterList = async (titles) => {
 
   for (const title of titles) {
     const searchParams = new URLSearchParams({...params, titles: title})
-    const res = await safeFetch(url, searchParams, { in_app: false })
+    const res = await safeFetch(url, searchParams, { headers: header })
     if (res.data?.continue) {
       finalList.push(data.query.pages[0].title)
     }
@@ -81,36 +83,6 @@ const filterList = async (titles) => {
   }
 
   return finalList
-}
-
-const fetchThumbnails = async (titles) => {
-  const finalList = new Map()
-  const url = "https://en.wikipedia.org/w/api.php"
-  const params = {
-    ...ACTION_PARAMS,
-    redirects: '1',
-    prop: "pageimages",
-    piprop: "thumbnail",
-    pilimit: "max",
-    pithumbsize: "250",
-    ppprop: "wikibase_item"
-  }
-
-  for (const batch of chunk(titles, 50)) {
-    const searchParams = new URLSearchParams({ ...params, titles: batch.join("|") })
-    const res = await safeFetch(url, searchParams, { in_app: false })
-    const data = await res.json()
-
-    for (const page of data.query?.pages || []) {
-      finalList.set(page.title, {
-        thumbnail: page.thumbnail?.source || '',
-        type: page.pageprops?.wikibase_item
-      })
-      await sleep(500)
-    }
-  }
-
-  return Array.from(finalList)
 }
 
 const cached = async (filepath, compute) => {
@@ -125,5 +97,4 @@ const cached = async (filepath, compute) => {
 }
 
 const top1000 = await cached(fileURLToPath(ilPath), () => fetchPopularList())
-const filtered = await cached(fileURLToPath(flPath), () => filterList(top1000))
-await cached(endPath, () => fetchThumbnails())
+await cached(fileURLToPath(flPath), () => filterList(top1000))

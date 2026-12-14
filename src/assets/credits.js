@@ -4,7 +4,7 @@ export const acknowledgments = [
   {name: "Six Degrees of Wikipedia", link: "https://sixdegreesofwikipedia.com", blurb: "Jacob Wenger created this tool for calculating the shortest path between 2 articles via bi-directional BFS. Our lists of starter and target articles were curated with its use."},
   {name: "Radix Colors", link: "https://radix-ui.com/colors", blurb: "Designing a new app can be a daunting task especially once you throw accessibility into the mix. Thankfully, the team at WorkOS created an opinionated palette generator specifically with that in mind."},
   {name: "The Movie Database", link: "https://themoviedb.org", blurb: "The open source filmography API that powers Bacon's Law. We love and appreciate the existence of an open source alternative to the IMDB."},
-  {name: "Six Degrees of Bacon", link: "https://sixdegreesofbacon.org", blurb: "Thomas Sullivan parsed through the veritable trove of TMDB data in order to build this API which contains virtually every actor and their shortest path to Mr. Bacon."},
+  {name: "The Oracle of Bacon", link: "https://oracleofbacon.org", blurb: "Patrick Reynolds created this tool which tracks TMDB data weekly for updates in order to build the most current database of actors and their shortest path to Mr. Bacon."},
   {name: "Kevin Bacon", link: "https://sixdegrees.org", blurb: "The man, the myth, the legend. The game doesn't exist without the eponymous man. The esteemed actor has leaned into said notoriety, starting a nonprofit named '6 Degrees' which serves as a force amplifier for small grassroots organizations."},
   {name: "Hugeicons", link: "https://hugeicons.com", blurb: "A supposedly more modern icon library for those seeking an alternative to FontAwesome like we were."}
 ]

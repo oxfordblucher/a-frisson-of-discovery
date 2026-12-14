@@ -19,7 +19,13 @@
   .site-title {
     display: flex;
     align-items: center;
-    column-gap: var(--gap);
+    column-gap: 8px;
+
+    @media screen and (width < 460px) {
+      span {
+        text-indent: -999px;
+      }
+    }
   }
 
   nav {
@@ -87,7 +93,6 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-around;
-    gap: 2rem;
     margin: auto auto 0;
 
     @media screen and (width >=720px) {
@@ -257,6 +262,10 @@
       flex-wrap: nowrap;
       padding-block: 2rem;
 
+      img {
+        margin-top: 1.5rem;
+      }
+
       >div {
         flex: 1 0 0;
         display: flex;
@@ -339,6 +348,7 @@
 
     article {
       max-width: 450px;
+      width: 50%;
 
       p {
         margin-bottom: 0;
@@ -362,6 +372,12 @@
       object-fit: contain;
       max-width: 250px;
       margin-inline: auto;
+      width: 100%;
+    }
+
+    .btn-row {
+      margin-bottom: 0;
+      width: 90%;
     }
 
     @media screen and (width >=720px) {
@@ -369,7 +385,6 @@
       border-radius: 8px;
       border: 1px solid var(--violet-6);
       background-color: var(--gray-a2);
-      row-gap: 2rem;
 
       article {
         width: 50%;
@@ -388,10 +403,6 @@
           align-items: center;
           margin-top: 0;
         }
-      }
-
-      img {
-        width: 100%;
       }
     }
 
@@ -666,6 +677,79 @@
       .card-content {
         padding: 1rem 1.5rem 0 1rem;
       }
+    }
+  }
+
+  .loading-screen {
+    flex: 1 0;
+    height: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+  }
+}
+
+.dashboard {
+  @media screen and (width < 720px) {
+    margin-right: min(-1rem, var(--padding-app) * -1);
+  }
+}
+
+.history-tables {
+  table, th, tr, td {
+    border: 1px solid var(--gray-12)
+  }
+
+  .actions {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  button, .btn {
+    padding: 8px 8px 0;
+    margin: 0;
+
+    @media screen and (width < 720px) { 
+      span {
+        display: inline-block;
+        text-indent: -9999px;
+      }
+    }
+  }
+
+  @media screen and (width < 720px) {
+    tr,
+    table {
+      border: none;
+    }
+
+    thead {
+      display: none;
+    }
+
+    td {
+      display: block;
+      text-align: left;
+      padding-block: 4px;
+      border: none;
+      border-bottom: 1px solid var(--gray-9);
+
+      span {
+        display: inline-block;
+      }
+    }
+
+    td[data-title]::before {
+      content: attr(data-title) ":\00A0";
+      font-weight: 700;
+      margin-right: 2rem;
+      display: inline-block;
+    }
+
+    .actions {
+      flex-direction: row;
     }
   }
 }

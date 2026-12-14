@@ -1,4 +1,4 @@
-# Brain Ticklers
+# A Frisson of Discovery
 A web app for playing browser-based games created by Hiu Chan as a Launchcode Bootcamp project.
 
 ## Built With

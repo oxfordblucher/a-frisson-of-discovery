@@ -1,8 +1,12 @@
 import { useOutletContext, useSearchParams } from "react-router"
 import { useEffect, useState, useRef, useTransition } from "react"
 import { fetchPair, fetchArticleHTML } from "./vvw-script"
-import { GAMESTATES, encodeUrl, decodeUrl } from "../../../utils/utils.js"
+import { GAMESTATES, encodeUrl, decodeUrl } from "../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
+import { useConsent } from "../../providers/ConsentProvider.jsx"
+import Modal from "../../components/Modal.jsx"
+
+const VVW_KEY = "afod:game:vvw"
 
 export default function WikiRacer() {
   // Base game state and HUD for when game hasn't begun yet.
@@ -24,6 +28,7 @@ export default function WikiRacer() {
   const [searchParams, setSearchParams] = useSearchParams()
   const panelRef = useRef()
   const [isPending, startTransition] = useTransition()
+  const { consent } = useConsent()
 
   // This is where the default states are actually initiated
   const [error, setError] = useState(null)
@@ -31,6 +36,7 @@ export default function WikiRacer() {
   const [content, setContent] = useState(null)
   const [gameState, setGameState] = useState(baseState)
   const [notice, setNotice] = useState(null)
+  const [challenge, setChallenge] = useState(null)
 
   // Helper func: fetches article content and updates interface accordingly
   const getNext = (title, target = pair.end.title) => {
@@ -38,12 +44,21 @@ export default function WikiRacer() {
       try {
         const next = await fetchArticleHTML(title)
         if (!next.ok) throw new Error(`${next.err}`)
+        const win = next.title === target
         startTransition(() => {
           setContent(next.html)
-          setGameState(prev => ({ ...prev, history: [...prev.history, next.title], status: (next.title === pair.end.title) ? GAMESTATES.complete : GAMESTATES.running }))
+          const history = [...gameState.history, target]
+          setGameState(prev => ({ ...prev, history: history, status: win ? GAMESTATES.complete : GAMESTATES.running }))
+          if (win && consent === "yes") {
+            const vvwHistory = localStorage.getItem(VVW_KEY) ? JSON.parse(localStorage.getItem(VVW_KEY)) : { name: "Veni Vidi Wiki" }
+            const pairKey = `${gameState.history[0]}|${target}`
+            const pairArr = vvwHistory.games?.[pairKey] || []
+            pairArr.push({ path: history, date: Date.now() })
+            vvwHistory["games"][pairKey] = { pairArr }
+            localStorage.setItem(VVW_KEY, JSON.stringify(vvwHistory))
+          }
         })
       } catch (err) {
-        console.log(err)
         setError(err)
       }
     })
@@ -54,6 +69,7 @@ export default function WikiRacer() {
     setHud(baseHud)
     setContent(null)
     setError(null)
+    setNotice(null)
     if (full) setGameState(baseState)
   }
 
@@ -98,13 +114,12 @@ export default function WikiRacer() {
     setHud(baseHud)
 
     // Attempts to fetch article titles from query string
-    const pairQuery = searchParams.get("pair")
+    const pairQuery = searchParams.get("challenge") ?? searchParams.get("pair")
     if (pairQuery) {
       try {
         const decoded = decodeUrl(pairQuery)
-        console.log(decoded)
-        if (!Array.isArray(decoded) || decoded.length < 2) throw new Error()
-        titles = decoded.slice(0, 2)
+        const parsed = decoded.split("|")
+        titles = [parsed[0], parsed.at(-1)]
       } catch (err) {
         setNotice("That URL unfortunately didn't work so we fetched another pair.")
       }
@@ -116,9 +131,6 @@ export default function WikiRacer() {
       .then((res) => {
         setPair(res)
         const encoded = encodeUrl([res.start?.title, res.end?.title])
-        console.log("res", res)
-        console.log("encoded", encoded)
-        console.log("decoded", decodeUrl(encoded))
       })
       .catch(err => { if (err.name !== 'AbortError') setError(err) })
 
@@ -157,12 +169,18 @@ export default function WikiRacer() {
     <>
       {gameState.status !== GAMESTATES.idle ?
         <div ref={panelRef} className="reading-panel overflow-y">
-          <div className="reading-panel-inner">
-            <h1 className="my-0">{gameState.history.at(-1)}</h1>
-            <div dangerouslySetInnerHTML={{ __html: content }} onClick={(e) => handlePanelClick(e)} />
-          </div>
+          {isPending ?
+            <div className="loading-screen"><p>Loading article content...</p></div> :
+            <div className="reading-panel-inner">
+              <h1 className="my-0">{gameState.history.at(-1)}</h1>
+              <div dangerouslySetInnerHTML={{ __html: content }} onClick={(e) => handlePanelClick(e)} />
+            </div>
+          }
         </div> :
         <div className="vvw-start">
+          {notice && <div>
+            <p className="my-0">{notice}</p>
+          </div>}
           <article>
             <p>Start</p>
             <h3><span>{pair?.start.title}</span></h3>
@@ -184,15 +202,13 @@ export default function WikiRacer() {
         </div>
       }
       {gameState.status === GAMESTATES.complete &&
-        <div className="modal">
-          <div className="modal-body">
-            <p>{gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."}</p>
-            <div className="btn-row">
-              <button className="tile" onClick={() => startGame()} disabled={isPending}>Retry Current Pair</button>
-              <button className="tile" onClick={() => startGame(true)} disabled={isPending}>Play Another</button>
-            </div>
-          </div>
-        </div>
+        <Modal 
+          message={gameState.history.at(-1) === pair.end.title ? `Congratulations, you got there in ${gameState.history.length - 1} steps.` : "Unfortunately, you didn't make it to the finish line."} 
+          actions={[
+            {text: "Try Again", func: () => startGame()},
+            {text: "Play Another", func: () => startGame(true)}
+          ]}
+        />
       }
     </>
   )

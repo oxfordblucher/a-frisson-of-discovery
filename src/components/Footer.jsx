@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import hero from '../assets/hero.png'
+import logo from '../assets/afod-logo.webp'
 import { gamesList } from '../games/games'
 import { Link } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 export default function Footer() {
+  const [feedback, setFeedback] = useState(null)
   const [formInput, setFormInput] = useState({
     name: "",
     email: "",
@@ -22,13 +23,13 @@ export default function Footer() {
   }
 
   const formSubmit = () => {
-    
+    setFeedback("Form submitted")
   }
 
   return (
     <footer>
       <div>
-        <img src={hero} className='footer-hero' />
+        <img src={logo} className='footer-hero' />
       </div>
       <div>
         <div className='game-lib'>
@@ -70,6 +71,7 @@ export default function Footer() {
               <textarea rows="8" name='message' value={formInput.message} onChange={handleForm}></textarea>
             </label>
             <button onClick={formSubmit}>Submit</button>
+            {feedback && <div>{feedback}</div>}
           </form>
         </div>
       </div>
