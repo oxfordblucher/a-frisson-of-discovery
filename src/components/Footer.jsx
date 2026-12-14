@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
 
 export default function Footer() {
+  const [feedback, setFeedback] = useState(null)
   const [formInput, setFormInput] = useState({
     name: "",
     email: "",
@@ -22,7 +23,7 @@ export default function Footer() {
   }
 
   const formSubmit = () => {
-    
+    setFeedback("Form submitted")
   }
 
   return (
@@ -70,6 +71,7 @@ export default function Footer() {
               <textarea rows="8" name='message' value={formInput.message} onChange={handleForm}></textarea>
             </label>
             <button onClick={formSubmit}>Submit</button>
+            {feedback && <div>{feedback}</div>}
           </form>
         </div>
       </div>

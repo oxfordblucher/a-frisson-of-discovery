@@ -13,12 +13,12 @@ export const gamesList = {
     "icon": GlobalEducationIcon,
     "component": WikiRacer
   },
-  "bcl": {
-    "name": "Bacon's Law",
-    "description": "The aim is to reach Kevin Bacon from the starting point within 6 degrees of separation. Actors must be linked to one another via a movie they both worked on. For example, Elizabeth Taylor is 2 degrees of separation from Kevin Bacon because the shortest possible path is Elizabeth Taylor -> (The Flintstones with Elizabeth Perkins) -> (He Said, She Said with Kevin Bacon). It's golf rules: the lower the better but par is 6!",
-    "genre": "Trivia",
-    "thumbnail": kb_thumb,
-    "icon": CameraVideoIcon,
-    "component": KevinBacon
-  }
+  // "bcl": {
+  //   "name": "Bacon's Law",
+  //   "description": "The aim is to reach Kevin Bacon from the starting point within 6 degrees of separation. Actors must be linked to one another via a movie they both worked on. For example, Elizabeth Taylor is 2 degrees of separation from Kevin Bacon because the shortest possible path is Elizabeth Taylor -> (The Flintstones with Elizabeth Perkins) -> (He Said, She Said with Kevin Bacon). It's golf rules: the lower the better but par is 6!",
+  //   "genre": "Trivia",
+  //   "thumbnail": kb_thumb,
+  //   "icon": CameraVideoIcon,
+  //   "component": KevinBacon
+  // }
 }
