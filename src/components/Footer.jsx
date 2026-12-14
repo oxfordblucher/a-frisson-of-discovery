@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import hero from '../assets/hero.png'
+import logo from '../assets/afod-logo.webp'
 import { gamesList } from '../games/games'
 import { Link } from 'react-router'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -28,7 +28,7 @@ export default function Footer() {
   return (
     <footer>
       <div>
-        <img src={hero} className='footer-hero' />
+        <img src={logo} className='footer-hero' />
       </div>
       <div>
         <div className='game-lib'>

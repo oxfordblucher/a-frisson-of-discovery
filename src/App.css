@@ -19,7 +19,7 @@
   .site-title {
     display: flex;
     align-items: center;
-    column-gap: var(--gap);
+    column-gap: 8px;
 
     @media screen and (width < 460px) {
       span {
@@ -262,6 +262,10 @@
     @media screen and (width >=720px) {
       flex-wrap: nowrap;
       padding-block: 2rem;
+
+      img {
+        margin-top: 1.5rem;
+      }
 
       >div {
         flex: 1 0 0;

@@ -12,25 +12,26 @@ const cookieCheck = (key) => {
 
 export function ConsentProvider({ children }) {
   const [consent, setConsent] = useState(() => {
-    return cookieCheck('afod-consent') === "yes"
+    return cookieCheck('afod-consent')
   })
 
   const grantConsent = () => {
+    setConsent(true)
     localStorage.setItem('afod-consent', "yes")
   }
 
   const revokeConsent = () => {
-    localStorage.setItem('afod-consent', "no")
-    
-    for (const [key, value] of Object.entries(localStorage)) {
-      if (key.startsWith("afodh-")) {
+    setConsent(false)
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith("afod-")) {
         localStorage.removeItem(key)
       }
     }
+    localStorage.setItem('afod-consent', "no")
   }
 
   return (
-    <ConsentStatus.Provider value={{ ...consent, grantConsent, revokeConsent }}>
+    <ConsentStatus.Provider value={{ consent, grantConsent, revokeConsent }}>
       {children}
     </ConsentStatus.Provider>
   )

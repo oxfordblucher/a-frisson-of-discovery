@@ -3,6 +3,7 @@ import { useEffect, useState, useRef, useTransition } from "react"
 import { fetchPair, fetchArticleHTML } from "./vvw-script"
 import { GAMESTATES, encodeUrl, decodeUrl } from "../../utils/utils.js"
 import placeholder from "../../assets/puzzle-piece.webp"
+import { useConsent } from "../../providers/ConsentProvider.jsx"
 
 export default function WikiRacer() {
   // Base game state and HUD for when game hasn't begun yet.
@@ -24,6 +25,7 @@ export default function WikiRacer() {
   const [searchParams, setSearchParams] = useSearchParams()
   const panelRef = useRef()
   const [isPending, startTransition] = useTransition()
+  const { consent } = useConsent()
 
   // This is where the default states are actually initiated
   const [error, setError] = useState(null)
@@ -38,9 +40,16 @@ export default function WikiRacer() {
       try {
         const next = await fetchArticleHTML(title)
         if (!next.ok) throw new Error(`${next.err}`)
+        const win = next.title === target
         startTransition(() => {
           setContent(next.html)
-          setGameState(prev => ({ ...prev, history: [...prev.history, next.title], status: (next.title === pair.end.title) ? GAMESTATES.complete : GAMESTATES.running }))
+          setGameState(prev => ({ ...prev, history: [...prev.history, next.title], status: win ? GAMESTATES.complete : GAMESTATES.running }))
+          if (win && consent === "yes") {
+            const vvwHistory = new Map(JSON.parse(localStorage.getItem("afod:vvw")))
+            const pairKey = `${gameState.history[0]}|${target}`
+            const pairArr = vvwHistory[pairKey] ?? []
+            pairArr.push({path: gameState.history, date: Date.now()})
+          } 
         })
       } catch (err) {
         console.log(err)
@@ -102,7 +111,6 @@ export default function WikiRacer() {
     if (pairQuery) {
       try {
         const decoded = decodeUrl(pairQuery)
-        console.log(decoded)
         if (!Array.isArray(decoded) || decoded.length < 2) throw new Error()
         titles = decoded.slice(0, 2)
       } catch (err) {
@@ -116,9 +124,6 @@ export default function WikiRacer() {
       .then((res) => {
         setPair(res)
         const encoded = encodeUrl([res.start?.title, res.end?.title])
-        console.log("res", res)
-        console.log("encoded", encoded)
-        console.log("decoded", decodeUrl(encoded))
       })
       .catch(err => { if (err.name !== 'AbortError') setError(err) })
 
