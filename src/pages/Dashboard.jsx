@@ -54,7 +54,7 @@ export default function Dashboard() {
 
   const onShare = async(slug, path) => {
     const encoded = encodeUrl(path)
-    const url = `${window.location.origin}/games/${slug}?challenge=${encodeURIComponent(encoded)}`
+    const url = `${window.location.origin}${import.meta.env.BASE_URL}games/${slug}?challenge=${encodeURIComponent(encoded)}`
     await navigator.clipboard.writeText(url)
   }
 
