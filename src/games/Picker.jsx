@@ -10,7 +10,7 @@ export default function Picker() {
       <h2>Select a game</h2>
       <ul className="flex-row my-0">
       {Object.entries(gamesList).map(([slug, {name, description, genre, thumbnail}]) => (
-        <li key={slug}><Card meta={genre} title={name} image={`${import.meta.env.BASE_URL}${thumbnail}`} >
+        <li key={slug}><Card meta={genre} title={name} image={`${thumbnail}`} >
           <p>{description}</p>
           <Link to={`${slug}`} className="btn tile">Play</Link>
         </Card></li>
