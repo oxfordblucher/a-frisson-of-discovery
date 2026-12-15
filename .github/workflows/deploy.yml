@@ -26,20 +26,15 @@ jobs:
       - name: Check out the code
         uses: actions/checkout@v7
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm # reuse downloaded packages between runs
-
-      - name: Install dependencies
-        run: npm ci # clean install of exactly what package-lock.json specifies
-
-        # If you want to include commands like 'npm run lint' or 'npm run test', 
-        # this is where you would put it, between 'npm ci' and 'npm run build'
+      - name: Set up Node/pnpm
+        uses: pnpm/setup@v1
+        with: 
+          version: 12
+          runtime: node@24
+          cache: true
 
       - name: Build the site
-        run: npm run build # outputs to the dist/ folder
+        run: pn run build # outputs to the dist/ folder
 
       # GitHub Pages has no server-side routing. If someone refreshes or opens a link
       # like /rooms directly, Pages can't find that file and serves 404.html instead.
