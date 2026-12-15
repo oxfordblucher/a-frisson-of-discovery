@@ -29,7 +29,7 @@ export default function Footer() {
   return (
     <footer>
       <div>
-        <img src={logo} className='footer-hero' />
+        <img src={`${import.meta.env.BASE_URL}${logo}`} className='footer-hero' />
       </div>
       <div>
         <div className='game-lib'>
