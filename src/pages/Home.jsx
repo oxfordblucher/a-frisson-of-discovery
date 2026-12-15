@@ -16,7 +16,7 @@ export default function Home() {
 
         <Card
           meta="Try out"
-          image={`${import.meta.env.BASE_URL}${thumbnail}`}
+          image={thumbnail}
           title={name}
         >
           <p>{description}</p>
